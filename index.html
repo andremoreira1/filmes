@@ -39,7 +39,9 @@ input.txt:focus{outline:none;border-color:var(--y)}
 .msg.err{color:#ff8fa0}
 .results{display:grid;gap:8px;margin-top:10px;max-width:720px}
 .res{display:flex;gap:12px;align-items:center;text-align:left;padding:8px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-.res img,.res .ph{width:46px;height:68px;border-radius:6px;object-fit:cover;background:var(--line);flex:none}
+.res .ph{position:relative;width:46px;height:68px;border-radius:6px;overflow:hidden;flex:none;background:linear-gradient(165deg,#7b1e33,#1a0a10);display:grid;place-items:center}
+.res .ph i{font:400 26px/1 Anton,Impact,sans-serif;font-style:normal;color:#fff9}
+.res .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
 .res b{display:block;font-size:15px;line-height:1.25}.res small{color:var(--mut)}
 .res.in{opacity:.5}
 .stats{display:flex;gap:clamp(18px,4vw,40px);flex-wrap:wrap;margin-top:18px}
@@ -160,7 +162,7 @@ async function omdb(params){
 const fromOmdb=j=>({id:j.imdbID,title:j.Title,year:parseInt(j.Year)||null,poster:okUrl(j.Poster),rating:parseFloat(j.imdbRating)||null,votes:j.imdbVotes,runtime:j.Runtime!=='N/A'?j.Runtime:'',genres:(j.Genre||'').split(',').map(s=>s.trim()).filter(g=>g&&g!=='N/A'),director:j.Director!=='N/A'?j.Director:'',actors:j.Actors!=='N/A'?j.Actors:'',plot:j.Plot!=='N/A'?j.Plot:''});
 const errText=e=>e&&e.code=='nokey'?'Coloque sua chave do OMDb nas configurações (engrenagem).':e&&e.code=='badkey'?'O OMDb recusou a chave. Se você acabou de pegar, falta tocar no link de ativação do e-mail do OMDb. Depois tente de novo.':e&&e.code=='limit'?'Limite diário do OMDb atingido. Tente amanhã.':'Sem conexão com o OMDb. Tente de novo.';
 
-function posterHTML(m){return m.poster?`<img src="${esc(m.poster)}" alt="Capa de ${esc(m.title)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'gen',innerHTML:'<div class=gt></div>'}));">`:`<div class="gen"><div class="gt">${esc(m.title)}</div></div>`}
+function posterHTML(m){return m.poster?`<img src="${esc(m.poster)}" alt="Capa de ${esc(m.title)}" loading="lazy" onerror="const d=document.createElement('div');d.className='gen';const g=document.createElement('div');g.className='gt';g.textContent=this.alt.replace(/^Capa de /,'');d.append(g);this.replaceWith(d)">`:`<div class="gen"><div class="gt">${esc(m.title)}</div></div>`}
 function card(m){const r=rateOf(m);return`<article class="card${m.watched?' seen':''}" data-id="${esc(m.id)}"><div class="pw">
   <button class="poster" data-a="open" aria-label="Detalhes de ${esc(m.title)}">${posterHTML(m)}${m.watched?'<span class="seenlbl">VISTO</span>':''}</button>
   <span class="rate"><span class="lg">IMDb</span><span class="n">${r?num(r):'–'}</span></span>
@@ -210,14 +212,12 @@ function renderSheet(){
 
 async function wikiFind(q){
   // título em português -> IMDb, via Wikipédia e Wikidata (sem chave)
-  const W='https://pt.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=8&prop=pageprops&ppprop=wikibase_item&gsrsearch='+encodeURIComponent(q);
   const D='https://www.wikidata.org/w/api.php?origin=*&format=json&action=wbsearchentities&language=pt&uselang=pt&type=item&limit=8&search='+encodeURIComponent(q);
   const get=u=>fetch(u).then(r=>r.json()).catch(()=>null);
-  const [d,d2,w]=await Promise.all([get(D.replace('language=pt&','language=pt-br&')),get(D),get(W)]);
+  const [d,d2]=await Promise.all([get(D.replace('language=pt&','language=pt-br&')),get(D)]);
   const ids=[];
   const lab={};
   for(const x of [...(d?.search||[]),...(d2?.search||[])])if(x.id&&!ids.includes(x.id)){ids.push(x.id);const m=x.match||{};lab[x.id]=/^pt/.test(m.language||'')&&m.type!='description'?m.text:''}
-  Object.values(w?.query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0)).forEach(p=>{const id=p.pageprops?.wikibase_item;if(id&&!ids.includes(id))ids.push(id)});
   if(!ids.length)return[];
   const e=await fetch('https://www.wikidata.org/w/api.php?origin=*&format=json&action=wbgetentities&props=claims|labels&languages=pt|pt-br|en&ids='+ids.slice(0,40).join('|')).then(r=>r.json()).catch(()=>null);
   const out=[];
@@ -243,11 +243,15 @@ $('#addForm').addEventListener('submit',async e=>{
       const pt=Object.fromEntries(w.map(x=>[x.imdbID,x.pt]));
       list=[...extra.filter(Boolean),...os.map(x=>({...x,pt:pt[x.imdbID]||''}))];
     }
+    const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+    const qq=nz(q),words=qq.split(' ').filter(w=>w.length>2);
+    const score=x=>{const ts=[nz(x.pt),nz(x.Title)];if(ts.includes(qq))return 100;if(ts.some(t=>t&&(t.startsWith(qq)||qq.startsWith(t))))return 60;const hit=Math.max(...ts.map(t=>words.filter(w=>t.split(' ').includes(w)).length));return hit/Math.max(1,words.length)*50};
+    list=list.map(x=>({...x,sc:score(x)})).filter(x=>x.sc>=25||list.length<=2).sort((a,b)=>b.sc-a.sc);
     results=list.slice(0,8);
     if(!results.length){msg(`Não achei “${q}”. Confira a grafia ou tente o título original.`,true);return}
     msg('Toque no filme para adicionar:');
     $('#results').hidden=false;
-    $('#results').innerHTML=results.map((x,i)=>{const inl=byId(x.imdbID),t=x.pt||x.Title;return`<button class="res${inl?' in':''}" data-i="${i}">${okUrl(x.Poster)?`<img src="${esc(x.Poster)}" alt="">`:'<span class="ph"></span>'}<span><b>${esc(t)}</b><small>${esc([x.pt&&x.pt!==x.Title?x.Title:'',x.Year,x.Type=='series'?'série':'',inl?'já está na lista':''].filter(Boolean).join(' · '))}</small></span></button>`}).join('')+'<button class="res" data-i="x"><span class="ph" style="height:0;width:0"></span><span><b>Cancelar</b></span></button>';
+    $('#results').innerHTML=results.map((x,i)=>{const inl=byId(x.imdbID),t=x.pt||x.Title;return`<button class="res${inl?' in':''}" data-i="${i}"><span class="ph">${okUrl(x.Poster)?`<img src="${esc(x.Poster)}" alt="" onerror="this.remove()">`:''}<i>${esc(t.trim().charAt(0).toUpperCase())}</i></span><span><b>${esc(t)}</b><small>${esc([x.pt&&x.pt!==x.Title?x.Title:'',x.Year,x.Type=='series'?'série':'',inl?'já está na lista':''].filter(Boolean).join(' · '))}</small></span></button>`}).join('')+'<button class="res" data-i="x"><span><b style="padding:6px 4px">Cancelar</b></span></button>';
   }catch(err){msg(errText(err),true);if(err&&err.code=='nokey'){sheet='settings';renderSheet()}}
   finally{$('#addBtn').disabled=false}
 });
