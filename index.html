@@ -246,7 +246,7 @@ $('#addForm').addEventListener('submit',async e=>{
     const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
     const qq=nz(q),words=qq.split(' ').filter(w=>w.length>2);
     const score=x=>{const ts=[nz(x.pt),nz(x.Title)];if(ts.includes(qq))return 100;if(ts.some(t=>t&&(t.startsWith(qq)||qq.startsWith(t))))return 60;const hit=Math.max(...ts.map(t=>words.filter(w=>t.split(' ').includes(w)).length));return hit/Math.max(1,words.length)*50};
-    list=list.map(x=>({...x,sc:score(x)})).filter(x=>x.sc>=25||list.length<=2).sort((a,b)=>b.sc-a.sc);
+    list=list.map(x=>({...x,sc:score(x)})).sort((a,b)=>b.sc-a.sc);
     results=list.slice(0,8);
     if(!results.length){msg(`Não achei “${q}”. Confira a grafia ou tente o título original.`,true);return}
     msg('Toque no filme para adicionar:');
