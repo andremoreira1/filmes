@@ -158,7 +158,7 @@ async function omdb(params){
   return j;
 }
 const fromOmdb=j=>({id:j.imdbID,title:j.Title,year:parseInt(j.Year)||null,poster:okUrl(j.Poster),rating:parseFloat(j.imdbRating)||null,votes:j.imdbVotes,runtime:j.Runtime!=='N/A'?j.Runtime:'',genres:(j.Genre||'').split(',').map(s=>s.trim()).filter(g=>g&&g!=='N/A'),director:j.Director!=='N/A'?j.Director:'',actors:j.Actors!=='N/A'?j.Actors:'',plot:j.Plot!=='N/A'?j.Plot:''});
-const errText=e=>e&&e.code=='nokey'?'Coloque sua chave do OMDb nas configurações (engrenagem).':e&&e.code=='badkey'?'A chave do OMDb não funcionou. Confira nas configurações.':e&&e.code=='limit'?'Limite diário do OMDb atingido. Tente amanhã.':'Sem conexão com o OMDb. Tente de novo.';
+const errText=e=>e&&e.code=='nokey'?'Coloque sua chave do OMDb nas configurações (engrenagem).':e&&e.code=='badkey'?'O OMDb recusou a chave. Se você acabou de pegar, falta tocar no link de ativação do e-mail do OMDb. Depois tente de novo.':e&&e.code=='limit'?'Limite diário do OMDb atingido. Tente amanhã.':'Sem conexão com o OMDb. Tente de novo.';
 
 function posterHTML(m){return m.poster?`<img src="${esc(m.poster)}" alt="Capa de ${esc(m.title)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'gen',innerHTML:'<div class=gt></div>'}));">`:`<div class="gen"><div class="gt">${esc(m.title)}</div></div>`}
 function card(m){const r=rateOf(m);return`<article class="card${m.watched?' seen':''}" data-id="${esc(m.id)}"><div class="pw">
@@ -188,7 +188,7 @@ function renderSheet(){
     body=`<h2>Configurações</h2>
     <h3>Chave do OMDb</h3>
     <p>É de graça. Peça a sua em <a class="lnk" href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com/apikey.aspx</a> (escolha FREE), confirme pelo e-mail e cole aqui a chave que chegar. Ela fica salva só neste aparelho.</p>
-    <form id="keyForm" class="row" style="margin-top:8px"><input class="txt" id="keyIn" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Sua chave" value="${esc(key)}" aria-label="Chave do OMDb"><button class="btn yl" type="submit" style="flex:0 0 auto">Salvar</button></form>
+    <form id="keyForm" class="row" style="margin-top:8px"><input class="txt" id="keyIn" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Sua chave" value="${esc(key)}" aria-label="Chave do OMDb"><button class="btn yl" type="submit" style="flex:0 0 auto">Salvar</button></form><p id="keyStatus" aria-live="polite" style="color:#ff8fa0;margin:8px 0 0"></p>
     <h3>Cópia de segurança</h3>
     <p>A lista fica guardada neste aparelho. Salve uma cópia de vez em quando, ou use para levar a lista para outro aparelho.</p>
     <div class="row" style="margin-top:8px"><button class="btn" data-a="export">Salvar cópia</button><label class="btn">Restaurar cópia<input type="file" accept="application/json,.json" id="importIn"></label></div>`;
@@ -219,7 +219,7 @@ $('#addForm').addEventListener('submit',async e=>{
     msg('Toque no filme para adicionar:');
     $('#results').hidden=false;
     $('#results').innerHTML=results.map((x,i)=>{const inl=byId(x.imdbID);return`<button class="res${inl?' in':''}" data-i="${i}">${okUrl(x.Poster)?`<img src="${esc(x.Poster)}" alt="">`:'<span class="ph"></span>'}<span><b>${esc(x.Title)}</b><small>${esc(x.Year)}${x.Type=='series'?' · série':''}${inl?' · já está na lista':''}</small></span></button>`}).join('')+'<button class="res" data-i="x"><span class="ph" style="height:0;width:0"></span><span><b>Cancelar</b></span></button>';
-  }catch(err){msg(errText(err),true);if(err&&(err.code=='nokey'||err.code=='badkey')){sheet='settings';renderSheet()}}
+  }catch(err){msg(errText(err),true);if(err&&err.code=='nokey'){sheet='settings';renderSheet()}}
   finally{$('#addBtn').disabled=false}
 });
 $('#results').addEventListener('click',async e=>{
@@ -248,7 +248,14 @@ document.addEventListener('click',async e=>{
   if(a=='refresh'){try{const j=await omdb({i:m.id,plot:'short'});if(j){Object.assign(m,fromOmdb(j));save();render();msg(`Nota de “${m.title}” atualizada.`)}}catch(err){msg(errText(err),true)}}
 });
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&sheet){sheet=null;renderSheet()}});
-document.addEventListener('submit',e=>{if(e.target.id!='keyForm')return;e.preventDefault();key=$('#keyIn').value.trim();LS.set('omdbKey',key);sheet=null;render();msg(key?'Chave salva. Já pode buscar filmes.':'Chave removida.')});
+document.addEventListener('submit',async e=>{if(e.target.id!='keyForm')return;e.preventDefault();
+  const k=$('#keyIn').value.replace(/\s+/g,'');const st=$('#keyStatus');
+  if(!k){key='';LS.set('omdbKey','');st.textContent='Chave removida.';render();return}
+  st.textContent='Testando a chave…';
+  try{const r=await fetch('https://www.omdbapi.com/?apikey='+encodeURIComponent(k)+'&i=tt0317248');const j=await r.json();
+    if(j.Response==='True'){key=k;LS.set('omdbKey',key);sheet=null;render();msg('Chave funcionando. Já pode buscar filmes.')}
+    else st.textContent=/activ|invalid/i.test(j.Error||'')?'O OMDb recusou essa chave. Abra o e-mail do OMDb e toque no link de ativação, depois tente de novo. Confira também se copiou a chave inteira (8 letras e números).':'O OMDb respondeu: '+(j.Error||'erro');
+  }catch(x){st.textContent='Sem conexão com o OMDb. Tente de novo.'}});
 document.addEventListener('change',e=>{if(e.target.id!='importIn')return;const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);const arr=Array.isArray(d)?d:d.filmes;if(!Array.isArray(arr))throw 0;
   const ids=new Set(movies.map(m=>m.id));let n=0;for(const m of arr)if(m&&m.id&&m.title&&!ids.has(m.id)){movies.push(m);n++}save();sheet=null;render();msg(`${n} filme(s) restaurado(s).`)}).catch(()=>msg('Esse arquivo não é uma cópia da lista.',true))});
 
