@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Filmes</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Filmes">
+<meta name="theme-color" content="#140a0d">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140a0d;--bg2:#211016;--card:#2a141c;--line:#3d1f2a;--ink:#fff7f2;--mut:#c4a9b1;--y:#f5c518;--yk:#141007;--red:#e0364f;--ok:#46c985}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,a:focus-visible,label:focus-within{outline:2px solid var(--y);outline-offset:2px}
+header{background:radial-gradient(110% 130% at 90% -30%,#5c1427 0%,#2a0c16 50%,var(--bg) 85%);padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:18px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{font:400 clamp(34px,5.6vw,56px)/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.3px}
+.gear{width:44px;height:44px;border-radius:50%;background:#ffffff14;display:grid;place-items:center;color:var(--mut)}
+.gear svg{width:22px;height:22px}
+form.add{display:flex;gap:8px;max-width:720px}
+input.txt{flex:1;font:16px Manrope,sans-serif;padding:0 16px;height:52px;border-radius:14px;border:1.5px solid var(--line);background:#0c0507;color:var(--ink);width:100%}
+input.txt::placeholder{color:#8a6c75}
+input.txt:focus{outline:none;border-color:var(--y)}
+.primary{flex:none;height:52px;padding:0 20px;border-radius:14px;background:var(--y);color:var(--yk);font-weight:800;font-size:16px}
+.primary:disabled{opacity:.55}
+.msg{margin:10px 0 0;color:var(--mut);font-size:14px;min-height:21px}
+.msg.err{color:#ff8fa0}
+.results{display:grid;gap:8px;margin-top:10px;max-width:720px}
+.res{display:flex;gap:12px;align-items:center;text-align:left;padding:8px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.res img,.res .ph{width:46px;height:68px;border-radius:6px;object-fit:cover;background:var(--line);flex:none}
+.res b{display:block;font-size:15px;line-height:1.25}.res small{color:var(--mut)}
+.res.in{opacity:.5}
+.stats{display:flex;gap:clamp(18px,4vw,40px);flex-wrap:wrap;margin-top:18px}
+.stat strong{display:block;font:400 28px/1.05 Anton,Impact,sans-serif}
+.stat span{color:var(--mut);font-size:13px}
+.stat.y strong{color:var(--y)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-block:12px;border-block:1px solid var(--line)}
+.seg{display:flex;background:var(--bg2);border-radius:12px;padding:3px}
+.seg button{height:40px;padding:0 14px;border-radius:9px;font-weight:700;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select{font:700 14px Manrope,sans-serif;height:46px;padding:0 10px;border-radius:12px;background:var(--bg2);color:var(--ink);border:0}
+main{padding-block:20px 64px}
+.grid{display:grid;gap:22px 14px;grid-template-columns:repeat(auto-fill,minmax(min(44%,180px),1fr))}
+.card{display:flex;flex-direction:column}
+.pw{position:relative}
+.poster{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 12px 26px -14px #000;display:block;width:100%;padding:0}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.gen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 12px;color:#fff;background:linear-gradient(165deg,#7b1e33,#1a0a10);text-align:left}
+.gt{font:400 clamp(20px,2.4vw,28px)/1.02 Anton,Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.rate{position:absolute;top:8px;left:8px;display:flex;align-items:center;gap:5px;background:var(--y);color:var(--yk);border-radius:9px;padding:5px 9px 5px 7px;box-shadow:0 6px 14px -6px #000c}
+.lg{font:800 10px/1 Manrope,sans-serif;background:var(--yk);color:var(--y);border-radius:4px;padding:3px 4px}
+.rate .n{font:400 28px/1 Anton,Impact,sans-serif}
+.tick{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#000a;border:2px solid #fff9;color:#fff}
+.tick svg{width:20px;height:20px}
+.tick[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#04150b}
+.card.seen .poster img,.card.seen .gen{filter:grayscale(.75) brightness(.5)}
+.seenlbl{position:absolute;left:0;right:0;top:46%;text-align:center;font:400 22px/1 Anton,Impact,sans-serif;color:var(--ok);letter-spacing:1px}
+.info{padding:10px 2px 0}
+.info h3{margin:0;font-size:15px;line-height:1.25;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{color:var(--mut);font-size:13px;margin-top:2px}
+.empty{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;max-width:680px;margin:20px auto;padding:24px;border:1px dashed var(--line);border-radius:18px}
+.empty h2{font:400 28px/1.1 Anton,Impact,sans-serif;margin:0 0 6px}
+.empty p{margin:0;color:var(--mut)}
+.reel{display:flex;gap:8px}
+.reel i{width:48px;aspect-ratio:2/3;border-radius:7px;display:block;background:linear-gradient(160deg,#7b1e33,#2a0d17)}
+.reel i:nth-child(2){background:linear-gradient(160deg,#1e4d7b,#0d1a2a);transform:translateY(-10px)}
+.reel i:nth-child(3){background:linear-gradient(160deg,var(--y),#7a5c00)}
+.scrim{position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg2);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(18px,env(safe-area-inset-left,0px)) calc(22px + env(safe-area-inset-bottom,0px));position:relative}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:20px}}
+.close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:var(--card);font-size:22px;line-height:1}
+.top{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start;padding-right:40px}
+.top .poster{border-radius:10px}
+.sheet h2{margin:0;font-size:21px;line-height:1.2}
+.big{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:var(--y);color:var(--yk);border-radius:10px;padding:6px 12px 6px 8px}
+.big .n{font:400 36px/1 Anton,Impact,sans-serif}
+.big small{font-weight:700;font-size:13px}
+.plot{margin:16px 0 0;color:#eadbdf;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{flex:1 1 160px;min-height:48px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;text-decoration:none;color:var(--ink);text-align:center}
+.btn.go{background:var(--ok);border-color:var(--ok);color:#04150b}
+.btn.yl{background:var(--y);border-color:var(--y);color:var(--yk)}
+.btn.del{color:#ff8fa0}.btn.del.sure{background:var(--red);color:#fff;border-color:var(--red)}
+.btn input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.sheet p{color:var(--mut);font-size:15px}
+.sheet h3{margin:22px 0 4px;font-size:16px}
+.sheet a.lnk{color:var(--y)}
+@media(max-width:560px){.empty{grid-template-columns:1fr;text-align:center}.reel{justify-content:center}.top{grid-template-columns:96px 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="hrow"><h1>Filmes para ver</h1>
+      <button class="gear" id="gear" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <form class="add" id="addForm" autocomplete="off">
+      <input class="txt" id="q" type="search" enterkeyhint="search" placeholder="Nome do filme" aria-label="Nome do filme">
+      <button class="primary" id="addBtn" type="submit">Buscar</button>
+    </form>
+    <p class="msg" id="msg" aria-live="polite">Busque pelo título original ou em inglês. Ex.: Dune Part Two.</p>
+    <div class="results" id="results" hidden></div>
+    <div class="stats" id="stats" hidden></div>
+  </div>
+</header>
+<div class="band bar" id="bar" hidden>
+  <div class="seg" role="group" aria-label="Filtrar">
+    <button type="button" data-f="all" aria-pressed="true">Todos</button>
+    <button type="button" data-f="todo" aria-pressed="false">Para ver</button>
+    <button type="button" data-f="seen" aria-pressed="false">Vistos</button>
+  </div>
+  <select id="sort" aria-label="Ordenar">
+    <option value="rd">Maior nota primeiro</option>
+    <option value="ra">Menor nota primeiro</option>
+    <option value="new">Mais recentes</option>
+    <option value="az">Título (A–Z)</option>
+    <option value="yr">Ano</option>
+  </select>
+</div>
+<main class="band"><div class="wrap" id="list"></div></main>
+<div id="sheetRoot"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let movies=LS.get('filmes',[]),key=LS.get('omdbKey',''),filter=LS.get('filter','all'),sort=LS.get('sort','rd');
+let sheet=null,sureDel=false,results=[];
+$('#sort').value=sort;
+const msg=(t,err)=>{const m=$('#msg');m.textContent=t||'';m.classList.toggle('err',!!err)};
+const save=()=>LS.set('filmes',movies);
+const num=r=>r.toFixed(1).replace('.',',');
+const rateOf=m=>{const r=parseFloat(m.rating);return r>0&&r<=10?r:null};
+const byId=id=>movies.find(m=>m.id==id);
+const okUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const votesTxt=v=>{v=Number(String(v||'').replace(/,/g,''));if(!v)return'';if(v>=1e6)return num(v/1e6)+' mi de votos';if(v>=1e3)return Math.round(v/1e3)+' mil votos';return v+' votos'};
+
+async function omdb(params){
+  if(!key)throw{code:'nokey'};
+  const u='https://www.omdbapi.com/?apikey='+encodeURIComponent(key)+'&'+new URLSearchParams(params);
+  const r=await fetch(u);const j=await r.json();
+  if(j.Response==='False'){if(/api key/i.test(j.Error||''))throw{code:'badkey'};if(/limit/i.test(j.Error||''))throw{code:'limit'};return null}
+  return j;
+}
+const fromOmdb=j=>({id:j.imdbID,title:j.Title,year:parseInt(j.Year)||null,poster:okUrl(j.Poster),rating:parseFloat(j.imdbRating)||null,votes:j.imdbVotes,runtime:j.Runtime!=='N/A'?j.Runtime:'',genres:(j.Genre||'').split(',').map(s=>s.trim()).filter(g=>g&&g!=='N/A'),director:j.Director!=='N/A'?j.Director:'',actors:j.Actors!=='N/A'?j.Actors:'',plot:j.Plot!=='N/A'?j.Plot:''});
+const errText=e=>e&&e.code=='nokey'?'Coloque sua chave do OMDb nas configurações (engrenagem).':e&&e.code=='badkey'?'A chave do OMDb não funcionou. Confira nas configurações.':e&&e.code=='limit'?'Limite diário do OMDb atingido. Tente amanhã.':'Sem conexão com o OMDb. Tente de novo.';
+
+function posterHTML(m){return m.poster?`<img src="${esc(m.poster)}" alt="Capa de ${esc(m.title)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'gen',innerHTML:'<div class=gt></div>'}));">`:`<div class="gen"><div class="gt">${esc(m.title)}</div></div>`}
+function card(m){const r=rateOf(m);return`<article class="card${m.watched?' seen':''}" data-id="${esc(m.id)}"><div class="pw">
+  <button class="poster" data-a="open" aria-label="Detalhes de ${esc(m.title)}">${posterHTML(m)}${m.watched?'<span class="seenlbl">VISTO</span>':''}</button>
+  <span class="rate"><span class="lg">IMDb</span><span class="n">${r?num(r):'–'}</span></span>
+  <button class="tick" data-a="watch" aria-pressed="${!!m.watched}" aria-label="${m.watched?'Visto':'Marcar como visto'}">${CHECK}</button></div>
+  <div class="info"><h3>${esc(m.title)}</h3><div class="meta">${esc([m.year,(m.genres||[])[0]].filter(Boolean).join(' · '))}</div></div></article>`}
+
+function render(){
+  const has=movies.length>0;$('#bar').hidden=!has;$('#stats').hidden=!has;
+  if(has){const seen=movies.filter(m=>m.watched).length,rs=movies.map(rateOf).filter(Boolean);
+    $('#stats').innerHTML=[['',movies.length-seen,'para ver'],['',seen,seen==1?'visto':'vistos'],['y',rs.length?num(rs.reduce((a,b)=>a+b,0)/rs.length):'–','nota média']].map(([c,n,l])=>`<div class="stat ${c}"><strong>${esc(n)}</strong><span>${esc(l)}</span></div>`).join('')}
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==filter));
+  const L=$('#list');
+  if(!has){L.innerHTML=`<div class="empty"><div class="reel"><i></i><i></i><i></i></div><div><h2>Sua lista está vazia</h2><p>${key?'Busque um filme lá em cima. Ele entra com a capa e a nota do IMDb, e a lista se organiza da maior para a menor nota.':'Para começar, toque na engrenagem e cole sua chave gratuita do OMDb.'}</p></div></div>`;renderSheet();return}
+  const by={rd:(a,b)=>(rateOf(b)??-1)-(rateOf(a)??-1),ra:(a,b)=>(rateOf(a)??99)-(rateOf(b)??99),new:(a,b)=>(b.addedAt||0)-(a.addedAt||0),az:(a,b)=>a.title.localeCompare(b.title,'pt-BR'),yr:(a,b)=>(b.year||0)-(a.year||0)};
+  const l=movies.filter(m=>filter=='all'||(filter=='seen'?m.watched:!m.watched)).sort(by[sort]||by.rd);
+  L.innerHTML=l.length?`<div class="grid">${l.map(card).join('')}</div>`:`<p class="msg">Nenhum filme ${filter=='seen'?'visto':'para ver'} ainda.</p>`;
+  renderSheet();
+}
+
+function renderSheet(){
+  const R=$('#sheetRoot');
+  if(!sheet){R.innerHTML='';document.body.style.overflow='';return}
+  document.body.style.overflow='hidden';let body='';
+  if(sheet=='settings'){
+    body=`<h2>Configurações</h2>
+    <h3>Chave do OMDb</h3>
+    <p>É de graça. Peça a sua em <a class="lnk" href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com/apikey.aspx</a> (escolha FREE), confirme pelo e-mail e cole aqui a chave que chegar. Ela fica salva só neste aparelho.</p>
+    <form id="keyForm" class="row" style="margin-top:8px"><input class="txt" id="keyIn" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Sua chave" value="${esc(key)}" aria-label="Chave do OMDb"><button class="btn yl" type="submit" style="flex:0 0 auto">Salvar</button></form>
+    <h3>Cópia de segurança</h3>
+    <p>A lista fica guardada neste aparelho. Salve uma cópia de vez em quando, ou use para levar a lista para outro aparelho.</p>
+    <div class="row" style="margin-top:8px"><button class="btn" data-a="export">Salvar cópia</button><label class="btn">Restaurar cópia<input type="file" accept="application/json,.json" id="importIn"></label></div>`;
+  }else{
+    const m=byId(sheet);if(!m){sheet=null;return renderSheet()}
+    const r=rateOf(m);
+    body=`<div class="top"><div class="poster">${posterHTML(m)}</div><div>
+      <h2>${esc(m.title)}</h2><div class="meta">${esc([m.year,m.runtime,(m.genres||[]).join(', ')].filter(Boolean).join(' · '))}</div>
+      ${m.director?`<div class="meta">Direção: ${esc(m.director)}</div>`:''}
+      <div class="big"><span class="lg">IMDb</span><span class="n">${r?num(r):'–'}</span><small>${r?'/10':'sem nota'}</small></div>
+      ${m.votes&&m.votes!=='N/A'?`<div class="meta" style="margin-top:4px">${esc(votesTxt(m.votes))}</div>`:''}</div></div>
+      ${m.plot?`<p class="plot">${esc(m.plot)}</p>`:''}${m.actors?`<p class="meta">Elenco: ${esc(m.actors)}</p>`:''}
+      <div class="row"><button class="btn${m.watched?' go':''}" data-a="watch">${m.watched?'✓ Já vi':'Marcar como visto'}</button>
+      <a class="btn" href="https://www.imdb.com/title/${esc(m.id)}/" target="_blank" rel="noopener">Abrir no IMDb</a></div>
+      <div class="row"><button class="btn" data-a="refresh">Atualizar nota</button><button class="btn del${sureDel?' sure':''}" data-a="del">${sureDel?'Toque de novo para remover':'Remover'}</button></div>`;
+  }
+  R.innerHTML=`<div class="scrim" data-a="close"><div class="sheet" role="dialog" aria-modal="true"><button class="close" data-a="close" aria-label="Fechar">×</button>${body}</div></div>`;
+}
+
+$('#addForm').addEventListener('submit',async e=>{
+  e.preventDefault();const q=$('#q').value.trim();if(!q)return;
+  $('#q').blur();$('#addBtn').disabled=true;msg('Buscando…');
+  try{
+    const imdb=q.match(/tt\d{6,10}/);
+    const j=imdb?{Search:[await omdb({i:imdb[0]})].filter(Boolean)}:await omdb({s:q});
+    results=(j&&j.Search||[]).filter(x=>x.Type!=='game').slice(0,8);
+    if(!results.length){msg(`Não achei “${q}”. Tente o título original ou em inglês.`,true);$('#results').hidden=true;return}
+    msg('Toque no filme para adicionar:');
+    $('#results').hidden=false;
+    $('#results').innerHTML=results.map((x,i)=>{const inl=byId(x.imdbID);return`<button class="res${inl?' in':''}" data-i="${i}">${okUrl(x.Poster)?`<img src="${esc(x.Poster)}" alt="">`:'<span class="ph"></span>'}<span><b>${esc(x.Title)}</b><small>${esc(x.Year)}${x.Type=='series'?' · série':''}${inl?' · já está na lista':''}</small></span></button>`}).join('')+'<button class="res" data-i="x"><span class="ph" style="height:0;width:0"></span><span><b>Cancelar</b></span></button>';
+  }catch(err){msg(errText(err),true);if(err&&(err.code=='nokey'||err.code=='badkey')){sheet='settings';renderSheet()}}
+  finally{$('#addBtn').disabled=false}
+});
+$('#results').addEventListener('click',async e=>{
+  const b=e.target.closest('.res');if(!b)return;const R=$('#results');
+  if(b.dataset.i=='x'){R.hidden=true;msg('');return}
+  const x=results[+b.dataset.i];if(!x)return;
+  if(byId(x.imdbID)){msg(`“${x.Title}” já está na sua lista.`);return}
+  msg('Pegando a nota do IMDb…');
+  try{const j=await omdb({i:x.imdbID,plot:'short'});if(!j)throw{};
+    movies.push({...fromOmdb(j),watched:false,addedAt:Date.now()});save();R.hidden=true;$('#q').value='';msg(`“${j.Title}” entrou na lista.`);render()}
+  catch(err){msg(errText(err),true)}
+});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;LS.set('filter',filter);render()});
+$('#sort').addEventListener('change',e=>{sort=e.target.value;LS.set('sort',sort);render()});
+$('#gear').addEventListener('click',()=>{sheet='settings';renderSheet()});
+
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+  if(a=='close'){if(e.target===el||el.classList.contains('close')){sheet=null;sureDel=false;renderSheet()}return}
+  if(a=='export'){const blob=new Blob([JSON.stringify({filmes:movies},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='filmes-backup.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return}
+  const c=el.closest('.card'),m=byId(c?c.dataset.id:sheet);if(!m)return;
+  if(a=='open'){sheet=m.id;sureDel=false;renderSheet()}
+  if(a=='watch'){m.watched=!m.watched;m.watchedAt=m.watched?Date.now():null;save();render()}
+  if(a=='del'){if(!sureDel){sureDel=true;renderSheet();setTimeout(()=>{if(sureDel){sureDel=false;renderSheet()}},4000);return}
+    movies=movies.filter(x=>x!==m);save();sheet=null;sureDel=false;msg(`“${m.title}” saiu da lista.`);render()}
+  if(a=='refresh'){try{const j=await omdb({i:m.id,plot:'short'});if(j){Object.assign(m,fromOmdb(j));save();render();msg(`Nota de “${m.title}” atualizada.`)}}catch(err){msg(errText(err),true)}}
+});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&sheet){sheet=null;renderSheet()}});
+document.addEventListener('submit',e=>{if(e.target.id!='keyForm')return;e.preventDefault();key=$('#keyIn').value.trim();LS.set('omdbKey',key);sheet=null;render();msg(key?'Chave salva. Já pode buscar filmes.':'Chave removida.')});
+document.addEventListener('change',e=>{if(e.target.id!='importIn')return;const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);const arr=Array.isArray(d)?d:d.filmes;if(!Array.isArray(arr))throw 0;
+  const ids=new Set(movies.map(m=>m.id));let n=0;for(const m of arr)if(m&&m.id&&m.title&&!ids.has(m.id)){movies.push(m);n++}save();sheet=null;render();msg(`${n} filme(s) restaurado(s).`)}).catch(()=>msg('Esse arquivo não é uma cópia da lista.',true))});
+
+render();
+if(!key)msg('Toque na engrenagem e cole sua chave gratuita do OMDb para começar.');
+}
+</script>
+</body>
+</html>
