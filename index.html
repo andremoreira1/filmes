@@ -212,17 +212,19 @@ async function wikiFind(q){
   // título em português -> IMDb, via Wikipédia e Wikidata (sem chave)
   const W='https://pt.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=8&prop=pageprops&ppprop=wikibase_item&gsrsearch='+encodeURIComponent(q);
   const D='https://www.wikidata.org/w/api.php?origin=*&format=json&action=wbsearchentities&language=pt&uselang=pt&type=item&limit=8&search='+encodeURIComponent(q);
-  const [w,d]=await Promise.all([fetch(W).then(r=>r.json()).catch(()=>null),fetch(D).then(r=>r.json()).catch(()=>null)]);
+  const get=u=>fetch(u).then(r=>r.json()).catch(()=>null);
+  const [d,d2,w]=await Promise.all([get(D.replace('language=pt&','language=pt-br&')),get(D),get(W)]);
   const ids=[];
+  const lab={};
+  for(const x of [...(d?.search||[]),...(d2?.search||[])])if(x.id&&!ids.includes(x.id)){ids.push(x.id);const m=x.match||{};lab[x.id]=/^pt/.test(m.language||'')&&m.type!='description'?m.text:''}
   Object.values(w?.query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0)).forEach(p=>{const id=p.pageprops?.wikibase_item;if(id&&!ids.includes(id))ids.push(id)});
-  (d?.search||[]).forEach(x=>{if(x.id&&!ids.includes(x.id))ids.push(x.id)});
   if(!ids.length)return[];
   const e=await fetch('https://www.wikidata.org/w/api.php?origin=*&format=json&action=wbgetentities&props=claims|labels&languages=pt|pt-br|en&ids='+ids.slice(0,40).join('|')).then(r=>r.json()).catch(()=>null);
   const out=[];
   for(const id of ids){const en=e?.entities?.[id];if(!en)continue;
     const tt=(en.claims?.P345||[]).map(c=>c.mainsnak?.datavalue?.value).find(v=>/^tt\d+$/.test(v||''));
     if(!tt||out.some(o=>o.imdbID==tt))continue;
-    const L=en.labels||{};out.push({imdbID:tt,pt:(L['pt-br']||L.pt||{}).value||''})}
+    const L=en.labels||{};out.push({imdbID:tt,pt:lab[id]||(L['pt-br']||L.pt||{}).value||''})}
   return out.slice(0,6);
 }
 
@@ -237,7 +239,7 @@ $('#addForm').addEventListener('submit',async e=>{
     else{
       const [o,w]=await Promise.all([omdb({s:q}).catch(err=>{if(err&&err.code)throw err;return null}),wikiFind(q).catch(()=>[])]);
       const os=(o&&o.Search||[]).filter(x=>x.Type!=='game');
-      const extra=await Promise.all(w.filter(x=>!os.some(y=>y.imdbID==x.imdbID)).slice(0,5).map(x=>omdb({i:x.imdbID}).then(j=>j&&{...j,pt:x.pt}).catch(()=>null)));
+      const extra=await Promise.all(w.filter(x=>!os.some(y=>y.imdbID==x.imdbID)).slice(0,5).map(x=>omdb({i:x.imdbID}).then(j=>j&&/movie|series/.test(j.Type||'')&&{...j,pt:x.pt}).catch(()=>null)));
       const pt=Object.fromEntries(w.map(x=>[x.imdbID,x.pt]));
       list=[...extra.filter(Boolean),...os.map(x=>({...x,pt:pt[x.imdbID]||''}))];
     }
